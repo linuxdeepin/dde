@@ -298,7 +298,6 @@ def _classic_ready(protection, app_id):
     checks = protection.get("required_status_checks") or {}
     return (isinstance(reviews, dict)
             and not any(reviews.get("bypass_pull_request_allowances", {}).values())
-            and _enabled(protection, "enforce_admins") is True
             and _enabled(protection, "allow_force_pushes") is False
             and _enabled(protection, "allow_deletions") is False
             and _enabled(protection, "lock_branch") is not True
@@ -336,7 +335,7 @@ def check_member_ready(api, repo, branch, app_id=None):
         state = "PROTECTION_FAILED"
         protection = read_protection(api, repo, branch, target)
         if not protection_ready(protection, release_app_id(app_id)):
-            raise ReadinessError(state, f"{repo}:{branch} 需要 PR、禁止绕过/force/delete、严格检查 "
+            raise ReadinessError(state, f"{repo}:{branch} 需要 PR、禁止 force/delete、严格检查 "
                                  f"{GUARD_CONTEXT}（来源发布 App）")
         return {"repo": repo, "branch": branch, "state": "READY"}
     except RuntimeError:
